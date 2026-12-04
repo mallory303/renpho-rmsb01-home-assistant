@@ -45,7 +45,11 @@ async def _async_options_updated(hass: HomeAssistant, entry: ConfigEntry) -> Non
         entry.runtime_data.previous_profile_measurements = previous_profile_values
         entry.runtime_data.viewed_profile_id = previous_view
         if previous_data is not None:
-            entry.runtime_data.async_set_updated_data(previous_data)
+            # PassiveBluetoothDataUpdateCoordinator has no
+            # async_set_updated_data; restore data and notify directly.
+            coordinator = entry.runtime_data
+            coordinator.data = previous_data
+            coordinator.async_update_listeners()
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
